@@ -1,5 +1,6 @@
 #pragma once
 #include "../core/service.hpp"
+#include <QLineEdit>
 #include <QScrollArea>
 #include <QVBoxLayout>
 #include <functional>
@@ -19,7 +20,7 @@ private:
 	void toggle(QWidget *card, const char *key, const QString &title, const QString &desc, bool restart = false);
 	void slider(QWidget *card, const char *key, int lo, int hi, const QString &title, const QString &desc, const QString &suffix = {}, bool restart = false);
 	void choice(QWidget *card, const char *key, const QString &title, const QString &desc, const QList<QPair<QString, QString>> &items, bool restart = false);
-	void text(QWidget *card, const char *key, const QString &title, const QString &desc, bool folder = false);
+	QLineEdit *text(QWidget *card, const char *key, const QString &title, const QString &desc, bool folder = false);
 	void spin(QWidget *card, const char *key, double lo, double hi, double step, const QString &title, const QString &desc);
 	QWidget *item(QWidget *card, const QString &title, const QString &desc);
 	void changed(bool restart = false);
@@ -27,6 +28,7 @@ private:
 	Settings &cfg_;
 	std::function<void(bool)> on_change_;
 	QVBoxLayout *col_;
+	QLineEdit *accent_edit_ = nullptr;
 };
 
 } // namespace ovl::ui

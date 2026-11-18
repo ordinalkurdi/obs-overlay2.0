@@ -41,6 +41,7 @@ QJsonObject Settings::defaults()
 	o["show_tray"] = true;
 	o["auto_hide_seconds"] = 0;
 	o["pos"] = QJsonArray(); // [x, y] of the floating window, empty = default
+	o["theme"] = "default"; // "default" (dark gray) | "oled" (pure black, outlines, magenta accent)
 	o["accent"] = "#4cc38a";
 	o["font_size"] = 13;
 	o["radius"] = 10;

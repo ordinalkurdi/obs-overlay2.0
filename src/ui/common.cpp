@@ -139,7 +139,7 @@ void LevelBar::paintEvent(QPaintEvent *)
 	p.setRenderHint(QPainter::Antialiasing);
 	const double w = width(), h = height(), r = h / 2;
 	p.setPen(Qt::NoPen);
-	p.setBrush(QColor("#2c2c2c"));
+	p.setBrush(QColor(pal().oled ? "#1f1f26" : "#2c2c2c"));
 	p.drawRoundedRect(QRectF(0, 0, w, h), r, r);
 	const double fill = w * motion.value / 100.0;
 	if (fill > 0.5) {

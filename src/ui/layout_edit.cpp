@@ -22,7 +22,7 @@ EditChip::EditChip(DockWidget *d) : QWidget(nullptr, TOP | Qt::WindowDoesNotAcce
 	outer->setContentsMargins(0, 0, 0, 0);
 	auto *frame = new QFrame;
 	frame->setObjectName("chip");
-	frame->setStyleSheet("#chip{background:rgba(30,30,30,240);border:1px solid #3a3a3a;border-radius:12px;}");
+	frame->setStyleSheet("#chip{background:rgba(4,4,6,240);border:1px solid #34343c;border-radius:12px;}");
 	outer->addWidget(frame);
 	auto *h = new QHBoxLayout(frame);
 	h->setContentsMargins(10, 3, 10, 3);
@@ -62,7 +62,7 @@ PresetFlyout::PresetFlyout(PresetController &ctl) : QWidget(nullptr, TOP)
 	outer->setContentsMargins(0, 0, 0, 0);
 	auto *frame = new QFrame;
 	frame->setObjectName("flyout");
-	frame->setStyleSheet("#flyout{background:rgba(24,24,24,244);border:1px solid #3a3a3a;border-radius:12px;}");
+	frame->setStyleSheet("#flyout{background:rgba(4,4,6,244);border:1px solid #34343c;border-radius:12px;}");
 	outer->addWidget(frame);
 	auto *v = new QVBoxLayout(frame);
 	v->setContentsMargins(12, 10, 12, 12);
@@ -81,7 +81,7 @@ LayoutToolbar::LayoutToolbar(LayoutEditor &ed) : QWidget(nullptr, TOP), ed_(ed)
 	outer->setContentsMargins(0, 0, 0, 0);
 	auto *bar = new QFrame;
 	bar->setObjectName("editbar");
-	bar->setStyleSheet("#editbar{background:rgba(24,24,24,238);border:1px solid #3a3a3a;border-radius:12px;}");
+	bar->setStyleSheet("#editbar{background:rgba(4,4,6,238);border:1px solid #34343c;border-radius:12px;}");
 	outer->addWidget(bar);
 	auto *h = new QHBoxLayout(bar);
 	h->setContentsMargins(8, 6, 8, 6);

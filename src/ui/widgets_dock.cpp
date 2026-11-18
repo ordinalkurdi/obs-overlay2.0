@@ -52,7 +52,7 @@ private:
 HoverBar::HoverBar(DockWidget *dock) : QFrame(dock)
 {
 	setObjectName("hoverbar");
-	setStyleSheet("#hoverbar{background:rgba(48,48,48,225); border-radius:6px;}");
+	setStyleSheet("#hoverbar{background:rgba(10,10,14,235); border-radius:6px;}");
 	auto *lay = new QHBoxLayout(this);
 	lay->setContentsMargins(2, 2, 2, 2);
 	lay->setSpacing(2);
@@ -143,7 +143,7 @@ void DockWidget::build_web_card()
 	web_lab_ = new QLabel;
 	web_lab_->setWordWrap(true);
 	web_lab_->setTextFormat(Qt::RichText);
-	web_lab_->setStyleSheet("background:#181818; border-radius:10px; padding:12px 14px; color:#f2f2f2;");
+	web_lab_->setStyleSheet(QString("background:%1; border:1px solid %2; border-radius:10px; padding:12px 14px; color:#f2f2f2;").arg(pal().bg, pal().oled ? pal().control_border : pal().bg));
 	web_lab_->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 	auto *row = new QHBoxLayout;
 	auto *open = new QPushButton("Open in browser");
@@ -177,7 +177,7 @@ void DockWidget::render()
 	if (body.isEmpty()) body = "<tr><td style=\"color:#9a9a9a\">No metrics selected</td></tr>";
 	lab_->setText("<table>" + body + "</table>");
 	const int fs = qBound(9, width() / 17, 48), pad = qMax(6, fs / 2); // text scales with the widget width
-	const QString st = QString("background:#181818; border-radius:%1px; padding:%1px %2px; font-size:%3px; color:#f2f2f2;").arg(pad).arg(pad + 4).arg(fs);
+	const QString st = QString("background:%4; border:1px solid %5; border-radius:%1px; padding:%1px %2px; font-size:%3px; color:#f2f2f2;").arg(pad).arg(pad + 4).arg(fs).arg(pal().bg, pal().oled ? pal().control_border : pal().bg);
 	if (st != style_) { style_ = st; lab_->setStyleSheet(st); }
 }
 

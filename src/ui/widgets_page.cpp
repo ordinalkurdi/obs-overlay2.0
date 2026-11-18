@@ -136,7 +136,6 @@ QWidget *WidgetsPage::card(DockWidget *d)
 {
 	auto *c = new QFrame;
 	c->setObjectName("card");
-	c->setStyleSheet("QFrame#card{background:#222; border-radius:8px;}");
 	auto *v = new QVBoxLayout(c);
 	v->setContentsMargins(10, 8, 10, 8);
 	const QString id = qs(d->w.id);

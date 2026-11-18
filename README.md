@@ -32,6 +32,7 @@ Requires OBS 31+ (frontend screenshot events, Qt 6). Unit tests of the pure logi
 | Screenshots via WebSocket | `obs_frontend_take_screenshot()`, then moved/converted to your folder, format, quality and name pattern |
 | Preview (still image on a timer) | real-time: an OBS render callback copies each frame (max ~30/s) of the program output; only renders while the panel is open and the Preview section is expanded |
 | Audio meters | real `obs_volmeter` levels, same ballistics (attack/release/peak hold) |
+| (new) OLED theme | Settings > Appearance > Theme: pure black, thin outlines, magenta accent |
 | Tray-only app | Tools menu entry + optional tray icon + OBS hotkeys |
 
 All other features are ported: docked/floating panel with slide animation, monitor edge reveal, pin, resize/move,

@@ -15,62 +15,102 @@ static QString g_css;
 
 void set_settings(Settings *cfg) { g_cfg = cfg; g_css = stylesheet(*cfg); }
 
+Palette palette_for(const QString &theme, const QString &accent)
+{
+	Palette p;
+	if (theme == "oled") { // true black pixels are off on OLED; surfaces are only outlined, never filled grey
+		p.oled = true;
+		p.bg = "#000000"; p.header = "#000000"; p.line = "#1d1d23";
+		p.control = "#030305"; p.control_border = "#2e2e36";
+		p.button = "#000000"; p.button_border = "#34343c"; p.button_hover = "#17101c";
+		p.row_hover = "#0e0a12"; p.row_focus = "#14101a"; p.tool_hover = "#1a1320";
+		p.card = "#030305"; p.card_border = "#1f1f26";
+		p.scroll = "#3a2a40"; p.tooltip = "#000000"; p.primary_text = "#0a000a";
+		p.title = accent; p.section = accent;
+	} else {
+		p.bg = "#181818"; p.header = "#303030"; p.line = "#2c2c2c";
+		p.control = "#222222"; p.control_border = "#3a3a3a";
+		p.button = "#2a2a2a"; p.button_border = "#3a3a3a"; p.button_hover = "#343434";
+		p.row_hover = "#232323"; p.row_focus = "#262626"; p.tool_hover = "#3a3a3a";
+		p.card = "#1e1e1e"; p.card_border = "#2c2c2c";
+		p.scroll = "#444444"; p.tooltip = "#111111"; p.primary_text = "#07140d";
+		p.title = FG; p.section = FG_DIM;
+	}
+	return p;
+}
+
+const Palette &pal()
+{
+	static Palette cur;
+	static QString key;
+	const QString k = g_cfg ? g_cfg->s("theme") + g_cfg->s("accent") : QString();
+	if (k != key) { key = k; cur = palette_for(g_cfg ? g_cfg->s("theme") : "default", g_cfg ? g_cfg->s("accent") : DEFAULT_ACCENT); }
+	return cur;
+}
+
 QString stylesheet(const Settings &cfg)
 {
 	const QString a = cfg.s("accent");
+	const Palette p = palette_for(cfg.s("theme"), a);
 	const int fs = cfg.i("font_size"), r = cfg.i("radius"), pad = cfg.i("row_pad");
 	const QString css = R"(
 	* { font-family: 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif; font-size: %FS%px; color: %FG%; }
-	#panel { background: %BG%; border-radius: %R%px; border: 1px solid #000; }
-	#header { background: %HEADER%; border-top-left-radius: %R%px; border-top-right-radius: %R%px; }
-	#title { font-weight: 600; font-size: %FS3%px; letter-spacing: 1px; }
+	#panel { background: %BG%; border-radius: %R%px; border: 1px solid %PANELB%; }
+	#header { background: %HEADER%; border-top-left-radius: %R%px; border-top-right-radius: %R%px; border-bottom: 1px solid %HEADB%; }
+	#title { font-weight: 600; font-size: %FS3%px; letter-spacing: 1px; color: %TITLE%; }
 	#sep { background: %LINE%; max-height: 1px; min-height: 1px; }
 	#dim { color: %DIM%; font-size: %FS2%px; }
 	#row { background: transparent; border-radius: 6px; padding: %PAD%px 0px; }
-	#row:hover { background: #232323; }
-	#row:focus { background: #262626; border: 1px solid %A%; }
+	#row:hover { background: %ROWH%; }
+	#row:focus { background: %ROWF%; border: 1px solid %A%; }
 	QToolButton { background: transparent; border: none; border-radius: 6px; padding: 4px; }
-	QToolButton:hover { background: #3a3a3a; }
+	QToolButton:hover { background: %TOOLH%; }
 	QToolButton:focus { border: 1px solid %A%; }
-	QToolButton:checked { background: #3a3a3a; }
-	QPushButton { background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 6px; padding: 6px 12px; }
-	QPushButton:hover { background: #343434; }
+	QToolButton:checked { background: %TOOLH%; }
+	QPushButton { background: %BTN%; border: 1px solid %BTNB%; border-radius: 6px; padding: 6px 12px; }
+	QPushButton:hover { background: %BTNH%; }
 	QPushButton:focus { border: 1px solid %A%; }
-	QPushButton#primary { background: %A%; color: #07140d; border: none; font-weight: 600; }
+	QPushButton#primary { background: %A%; color: %PRIMT%; border: none; font-weight: 600; }
 	QPushButton#danger { background: #7a2323; border: none; }
-	QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox { background: #222; border: 1px solid #3a3a3a; border-radius: 5px; padding: 4px 6px; }
-	QComboBox QAbstractItemView { background: #222; selection-background-color: #3a3a3a; }
-	QSlider::groove:horizontal { height: 4px; background: #3a3a3a; border-radius: 2px; }
+	QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox { background: %CTRL%; border: 1px solid %CTRLB%; border-radius: 5px; padding: 4px 6px; }
+	QComboBox QAbstractItemView { background: %CTRL%; selection-background-color: %TOOLH%; }
+	QSlider::groove:horizontal { height: 4px; background: %CTRLB%; border-radius: 2px; }
 	QSlider::sub-page:horizontal { background: %A%; border-radius: 2px; }
 	QSlider::handle:horizontal { background: #fff; width: 12px; margin: -5px 0; border-radius: 6px; }
 	QListWidget { background: %BG%; border: none; }
-	QListWidget::item:selected { background: #2d2d2d; border-radius: 6px; }
+	QListWidget::item:selected { background: %ROWF%; border-radius: 6px; }
 	QScrollArea { background: transparent; border: none; }
 	QScrollBar:horizontal { height: 6px; background: transparent; }
-	QScrollBar::handle:horizontal { background: #444; border-radius: 3px; min-width: 20px; }
+	QScrollBar::handle:horizontal { background: %SCROLL%; border-radius: 3px; min-width: 20px; }
 	QScrollBar:vertical { width: 6px; background: transparent; }
-	QScrollBar::handle:vertical { background: #444; border-radius: 3px; min-height: 20px; }
+	QScrollBar::handle:vertical { background: %SCROLL%; border-radius: 3px; min-height: 20px; }
 	QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
-	QToolTip { background: #111; color: %FG%; border: 1px solid #444; padding: 3px; }
-	QMenu { background: #222; border: 1px solid #3a3a3a; padding: 4px; }
+	QToolTip { background: %TIP%; color: %FG%; border: 1px solid %CTRLB%; padding: 3px; }
+	QMenu { background: %CTRL%; border: 1px solid %CTRLB%; padding: 4px; }
 	QMenu::item { padding: 5px 18px; border-radius: 4px; }
-	QMenu::item:selected { background: #3a3a3a; }
-	QMenu::separator { height: 1px; background: #3a3a3a; margin: 4px 6px; }
-	#card { background: #1e1e1e; border: 1px solid %LINE%; border-radius: %R%px; }
-	#sectionTitle { color: %DIM%; font-size: %FS2%px; font-weight: 600; letter-spacing: 1px; }
+	QMenu::item:selected { background: %TOOLH%; }
+	QMenu::separator { height: 1px; background: %CTRLB%; margin: 4px 6px; }
+	#card { background: %CARD%; border: 1px solid %CARDB%; border-radius: %R%px; }
+	#sectionTitle { color: %SECC%; font-size: %FS2%px; font-weight: 600; letter-spacing: 1px; }
 	#pageTitle { font-size: %FS5%px; font-weight: 600; }
 	#settingTitle { font-weight: 600; }
 	#valueLabel { color: %A%; font-weight: 600; }
 	#setting { background: transparent; }
 	QPushButton#link { background: transparent; border: none; color: %A%; padding: 4px 8px; font-weight: 600; }
-	QPushButton#link:hover { background: #2a2a2a; }
-	QPlainTextEdit { background: #1a1a1a; border: 1px solid #333; border-radius: 5px; font-family: Consolas, 'Cascadia Mono', monospace; }
+	QPushButton#link:hover { background: %BTNH%; }
+	QPlainTextEdit { background: %CTRL%; border: 1px solid %CARDB%; border-radius: 5px; font-family: Consolas, 'Cascadia Mono', monospace; }
 	QDialog, QMessageBox, #plain { background: %BG%; }
 	QCheckBox::indicator { width: 16px; height: 16px; }
 	)";
 	return QString(css).replace("%FS5%", QString::number(fs + 5)).replace("%FS3%", QString::number(fs + 3)).replace("%FS2%", QString::number(fs - 2))
 		.replace("%FS%", QString::number(fs)).replace("%R%", QString::number(r)).replace("%PAD%", QString::number(pad))
-		.replace("%A%", a).replace("%FG%", FG).replace("%BG%", BG).replace("%HEADER%", HEADER).replace("%LINE%", LINE).replace("%DIM%", FG_DIM);
+		.replace("%PANELB%", p.oled ? p.line : "#000").replace("%HEADB%", p.oled ? p.line : p.header)
+		.replace("%HEADER%", p.header).replace("%TITLE%", p.title).replace("%PRIMT%", p.primary_text)
+		.replace("%CTRLB%", p.control_border).replace("%CTRL%", p.control).replace("%CARDB%", p.card_border).replace("%CARD%", p.card)
+		.replace("%BTNB%", p.button_border).replace("%BTNH%", p.button_hover).replace("%BTN%", p.button)
+		.replace("%ROWH%", p.row_hover).replace("%ROWF%", p.row_focus).replace("%TOOLH%", p.tool_hover)
+		.replace("%SCROLL%", p.scroll).replace("%TIP%", p.tooltip).replace("%SECC%", p.section)
+		.replace("%A%", a).replace("%FG%", FG).replace("%BG%", p.bg).replace("%LINE%", p.line).replace("%DIM%", FG_DIM);
 }
 
 void apply_style(QWidget *w)

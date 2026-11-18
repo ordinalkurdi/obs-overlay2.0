@@ -56,7 +56,24 @@ SettingsPage::SettingsPage(Service &svc, std::function<void(bool)> on_change, QW
 	spin(c, "opacity", 0.4, 1.0, 0.02, "Panel opacity", "");
 
 	c = section("APPEARANCE");
-	text(c, "accent", "Accent color", "Hex color, e.g. #4cc38a");
+	// Choosing a theme also switches the accent to that theme's own color, unless you picked a custom one.
+	{
+		QWidget *w = item(c, "Theme", "OLED: pure black surfaces with thin outlines and a magenta accent (pixels stay off on OLED screens).");
+		auto *cb = new QComboBox;
+		cb->addItem("Default (dark gray)", "default");
+		cb->addItem("OLED (pure black)", "oled");
+		cb->setCurrentIndex(cfg_.s("theme") == "oled" ? 1 : 0);
+		connect(cb, &QComboBox::activated, this, [this, cb] {
+			const QString t = cb->currentData().toString(), acc = cfg_.s("accent");
+			cfg_.set("theme", t);
+			if (t == "oled" && acc == DEFAULT_ACCENT) cfg_.set("accent", OLED_ACCENT);
+			if (t == "default" && acc == OLED_ACCENT) cfg_.set("accent", DEFAULT_ACCENT);
+			if (accent_edit_) accent_edit_->setText(cfg_.s("accent"));
+			changed();
+		});
+		w->layout()->addWidget(cb);
+	}
+	accent_edit_ = text(c, "accent", "Accent color", "Hex color, e.g. #4cc38a");
 	slider(c, "font_size", 10, 20, "Text size", "", " px");
 	slider(c, "radius", 0, 24, "Corner radius", "", " px");
 	slider(c, "row_pad", 2, 16, "Row spacing", "", " px");
@@ -233,7 +250,7 @@ void SettingsPage::choice(QWidget *card, const char *key, const QString &title, 
 	w->layout()->addWidget(cb);
 }
 
-void SettingsPage::text(QWidget *card, const char *key, const QString &title, const QString &desc, bool folder)
+QLineEdit *SettingsPage::text(QWidget *card, const char *key, const QString &title, const QString &desc, bool folder)
 {
 	QWidget *w = item(card, title, desc);
 	auto *h = new QHBoxLayout;
@@ -249,6 +266,7 @@ void SettingsPage::text(QWidget *card, const char *key, const QString &title, co
 		h->addWidget(b);
 	}
 	static_cast<QVBoxLayout *>(w->layout())->addLayout(h);
+	return le;
 }
 
 } // namespace ovl::ui

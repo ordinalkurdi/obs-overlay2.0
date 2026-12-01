@@ -18,3 +18,6 @@ set_target_properties(
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/extensions/$<CONFIG>"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/extensions/$<CONFIG>"
 )
+
+# When built together with obs-overlay, ship the DLL inside the plugin package: obs-overlay/data/extensions/
+install(TARGETS ovl-streamerbot RUNTIME DESTINATION "obs-overlay/data/extensions" LIBRARY DESTINATION "obs-overlay/data/extensions")

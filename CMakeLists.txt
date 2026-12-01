@@ -8,6 +8,7 @@ project(${_name} VERSION ${_version})
 # (which sets both OFF) cannot silently build an empty plugin.
 set(ENABLE_FRONTEND_API ON CACHE BOOL "Use obs-frontend-api for UI functionality" FORCE)
 set(ENABLE_QT ON CACHE BOOL "Use Qt functionality" FORCE)
+option(BUILD_OVL_EXTENSIONS "Also build the bundled extensions (extensions/*) as separate drop-in DLLs" ON)
 option(BUILD_OVL_TESTS "Build the unit tests for the pure-logic core (no OBS needed)" OFF)
 
 include(compilerconfig)
@@ -85,6 +86,9 @@ target_sources(
     src/ui/layout_edit.hpp
     src/ui/widgets_page.cpp
     src/ui/widgets_page.hpp
+    src/ext/ext_host.cpp
+    src/ext/ext_host.hpp
+    src/ext/ext_api.h
 )
 
 if(WIN32)
@@ -99,4 +103,8 @@ if(BUILD_OVL_TESTS)
   target_include_directories(ovl_core_tests PRIVATE src/core)
   target_compile_features(ovl_core_tests PRIVATE cxx_std_17)
   add_test(NAME ovl_core COMMAND ovl_core_tests)
+endif()
+
+if(BUILD_OVL_EXTENSIONS)
+  add_subdirectory(extensions/streamerbot)
 endif()

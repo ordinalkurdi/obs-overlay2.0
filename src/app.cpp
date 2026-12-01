@@ -45,6 +45,10 @@ App::App()
 	connect(overlay_, &ui::Overlay::open_settings, this, &App::open_settings);
 	connect(svc_.get(), &Service::media_created, store_.get(), &MediaStore::rescan);
 
+	// Drop-in extensions (separate DLLs) add their own rows under "Widgets"
+	ext_ = std::make_unique<ExtensionHost>(*overlay_, *svc_, QFileInfo(config_file("settings.json")).absolutePath());
+	ext_->load_all();
+
 	hotkeys_.register_all();
 	connect(&hotkeys_, &Hotkeys::triggered, this, &App::on_action);
 
@@ -67,6 +71,8 @@ App::~App()
 	presets_.reset();
 	widgets_.reset();
 	delete overlay_; // owns the pages
+	overlay_ = nullptr;
+	ext_.reset();   // only now: extension widgets are gone, so it is safe to call their shutdown()
 	svc_.reset();
 }
 

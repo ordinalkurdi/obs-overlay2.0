@@ -134,6 +134,7 @@ void Overlay::build()
 	auto *hv = new QVBoxLayout(home);
 	hv->setContentsMargins(0, 0, 0, 0);
 	hv->setSpacing(0);
+	home_lay_ = hv;
 	auto *sc = new QScrollArea;
 	sc->setWidgetResizable(true);
 	sc->setFrameShape(QFrame::NoFrame);
@@ -391,12 +392,37 @@ void Overlay::drop_settings(bool go_home)
 	if (go_home) show_page("home");
 }
 
+void Overlay::add_extension(const QString &id, const QString &title, const QString &sub, const QString &icon, std::function<QWidget *(QWidget *)> make_page)
+{
+	auto *row = new Row(icon, title, sub, true);
+	home_lay_->insertWidget(home_lay_->indexOf(footer_), row); // right under "Widgets", above the status footer
+	ext_[id] = ExtPage{title.toUpper(), std::move(make_page), nullptr};
+	connect(row, &Row::clicked, this, [this, id] { show_page("ext:" + id); });
+}
+
+// Returns the extension's page (building it on first use) or nullptr when `name` is not an extension page.
+QWidget *Overlay::ext_page(const QString &name, QString &title)
+{
+	if (!name.startsWith("ext:")) return nullptr;
+	auto it = ext_.find(name.mid(4));
+	if (it == ext_.end()) return nullptr;
+	ExtPage &e = it->second;
+	if (!e.page) {
+		e.page = e.make(stack);
+		if (!e.page) { svc_.say("error", e.title + " could not be opened"); return nullptr; }
+		stack->addWidget(e.page);
+	}
+	title = e.title;
+	return e.page;
+}
+
 void Overlay::show_page(const QString &name)
 {
 	QString t = "OBS OVERLAY";
 	if (name == "gallery" && gallery_) { stack->setCurrentWidget(gallery_); t = "GALLERY"; }
 	else if (name == "settings" && settings_) { stack->setCurrentWidget(settings_); t = "SETTINGS"; }
 	else if (name == "widgets" && widgets_) { stack->setCurrentWidget(widgets_); t = "WIDGETS"; }
+	else if (QWidget *ep = ext_page(name, t)) stack->setCurrentWidget(ep);
 	else stack->setCurrentIndex(0);
 	title_->setText(t);
 	back_->setVisible(t != "OBS OVERLAY");

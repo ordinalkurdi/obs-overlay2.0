@@ -4,6 +4,7 @@
 #include "core/hotkeys.hpp"
 #include "core/service.hpp"
 #include "core/settings.hpp"
+#include "ext/ext_host.hpp"
 #include "ui/layout_edit.hpp"
 #include "ui/overlay.hpp"
 #include "ui/widgets_page.hpp"
@@ -38,6 +39,7 @@ private:
 	std::unique_ptr<ui::WidgetManager> widgets_;
 	std::unique_ptr<ui::PresetController> presets_;
 	std::unique_ptr<ui::LayoutEditor> editor_;
+	std::unique_ptr<ExtensionHost> ext_; // declared after overlay_: extension DLLs must outlive the pages they created
 	ui::GalleryWindow *gallery_ = nullptr;
 	ui::WidgetsPage *widgets_page_ = nullptr;
 	QSystemTrayIcon *tray_ = nullptr;

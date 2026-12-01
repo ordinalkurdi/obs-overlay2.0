@@ -10,6 +10,7 @@
 #include <QPropertyAnimation>
 #include <QStackedWidget>
 #include <QVBoxLayout>
+#include <functional>
 #include <map>
 
 class QScreen;
@@ -59,6 +60,9 @@ public:
 	void set_settings_page(QWidget *w);
 	void drop_settings(bool go_home = true);
 	void show_page(const QString &name);
+
+	// Extensions (see ext/ext_api.h): adds a row under "Widgets"; the page is created on first click.
+	void add_extension(const QString &id, const QString &title, const QString &sub, const QString &icon, std::function<QWidget *(QWidget *)> make_page);
 
 signals:
 	void open_settings();
@@ -136,6 +140,15 @@ private:
 	bool dragging_ = false;
 	std::map<QString, MixRow> rows_;
 	QString mix_sig_, src_sig_;
+
+	struct ExtPage {
+		QString title;
+		std::function<QWidget *(QWidget *)> make;
+		QWidget *page = nullptr;
+	};
+	QWidget *ext_page(const QString &name, QString &title);
+	QVBoxLayout *home_lay_ = nullptr;
+	std::map<QString, ExtPage> ext_;
 };
 
 } // namespace ovl::ui
